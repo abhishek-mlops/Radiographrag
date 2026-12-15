@@ -1,0 +1,9 @@
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.part
+/logs/
+/.ipynb_checkpoints/
+/radiology_case_wise_fact_review.xlsx
+/review_sample_1.csv

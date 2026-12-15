@@ -1,0 +1,1239 @@
+{
+ "source": "multiversity 2.0.8 (CC0 1.0): data/annotated_ngrams.csv, data/GT_MCR_TX_input_format.owx",
+ "labels": {
+  "2_chamber": {
+   "image_types": [],
+   "stains": []
+  },
+  "3_chamber": {
+   "image_types": [],
+   "stains": []
+  },
+  "3d": {
+   "image_types": [],
+   "stains": []
+  },
+  "4_chamber": {
+   "image_types": [],
+   "stains": []
+  },
+  "5_chamber": {
+   "image_types": [],
+   "stains": []
+  },
+  "Description": {
+   "image_types": [],
+   "stains": []
+  },
+  "SNOMED_ID": {
+   "image_types": [],
+   "stains": []
+  },
+  "Synonym": {
+   "image_types": [],
+   "stains": []
+  },
+  "_LABEL_BLOCKER": {
+   "image_types": [],
+   "stains": []
+  },
+  "_assertion_absent": {
+   "image_types": [],
+   "stains": []
+  },
+  "abdomen": {
+   "image_types": [],
+   "stains": []
+  },
+  "abdomino_perlvic": {
+   "image_types": [],
+   "stains": []
+  },
+  "abdominopelvic_region": {
+   "image_types": [],
+   "stains": []
+  },
+  "acid_fast": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "acid_fast"
+   ]
+  },
+  "alcian_blue": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "alcian_blue"
+   ]
+  },
+  "anatomical_region": {
+   "image_types": [],
+   "stains": []
+  },
+  "anatomical_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "angiography": {
+   "image_types": [],
+   "stains": []
+  },
+  "ankle": {
+   "image_types": [],
+   "stains": []
+  },
+  "anterior": {
+   "image_types": [],
+   "stains": []
+  },
+  "anterior_oblique": {
+   "image_types": [],
+   "stains": []
+  },
+  "anterior_segment_image": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "anteroposterior": {
+   "image_types": [],
+   "stains": []
+  },
+  "apical": {
+   "image_types": [],
+   "stains": []
+  },
+  "appendicular_region": {
+   "image_types": [],
+   "stains": []
+  },
+  "arterial_phase": {
+   "image_types": [],
+   "stains": []
+  },
+  "arteriogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "arthroscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "attribute_3d": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_angiography": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_dwi": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_fat_suppression": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_ir": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_m_mode": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_mip": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_myelogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "attribute_nbi": {
+   "image_types": [],
+   "stains": []
+  },
+  "autofluorescence": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "auxiliary_class": {
+   "image_types": [],
+   "stains": []
+  },
+  "axial": {
+   "image_types": [],
+   "stains": []
+  },
+  "axial_region": {
+   "image_types": [],
+   "stains": []
+  },
+  "b_scan": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "benign": {
+   "image_types": [],
+   "stains": []
+  },
+  "body_part": {
+   "image_types": [],
+   "stains": []
+  },
+  "bone_window": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "bowel": {
+   "image_types": [],
+   "stains": []
+  },
+  "brain": {
+   "image_types": [],
+   "stains": []
+  },
+  "brain_window": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "breast": {
+   "image_types": [],
+   "stains": []
+  },
+  "bronchoscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "broncoscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "cardiac_axis": {
+   "image_types": [],
+   "stains": []
+  },
+  "cardiac_chambers": {
+   "image_types": [],
+   "stains": []
+  },
+  "cardiac_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "cardiovascular": {
+   "image_types": [],
+   "stains": []
+  },
+  "caudal_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "cell": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "cell_part": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "cephalometry": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "chart": {
+   "image_types": [
+    "chart"
+   ],
+   "stains": []
+  },
+  "chest": {
+   "image_types": [],
+   "stains": []
+  },
+  "cholangiogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "cmr": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "colonoscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "colorectal": {
+   "image_types": [],
+   "stains": []
+  },
+  "cone_beam": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "congo_red": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "congo_red"
+   ]
+  },
+  "contrast": {
+   "image_types": [],
+   "stains": []
+  },
+  "contrast_status": {
+   "image_types": [],
+   "stains": []
+  },
+  "coronal": {
+   "image_types": [],
+   "stains": []
+  },
+  "cranial_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "ct": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "cta": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "cystoscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "cytoplasmatic_staining": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "dental_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "doppler": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "dsa": {
+   "image_types": [],
+   "stains": []
+  },
+  "dwi": {
+   "image_types": [],
+   "stains": []
+  },
+  "echocardiogram": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "eeg": {
+   "image_types": [
+    "electrography"
+   ],
+   "stains": []
+  },
+  "egd": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "ekg": {
+   "image_types": [
+    "electrography"
+   ],
+   "stains": []
+  },
+  "ekg_problem": {
+   "image_types": [
+    "electrography"
+   ],
+   "stains": []
+  },
+  "elbow": {
+   "image_types": [],
+   "stains": []
+  },
+  "electrography": {
+   "image_types": [
+    "electrography"
+   ],
+   "stains": []
+  },
+  "emg": {
+   "image_types": [
+    "electrography"
+   ],
+   "stains": []
+  },
+  "endoscopic": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "endoscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "enteroscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "esophagous": {
+   "image_types": [],
+   "stains": []
+  },
+  "fat_suppression": {
+   "image_types": [],
+   "stains": []
+  },
+  "fish": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "fish"
+   ]
+  },
+  "flair": {
+   "image_types": [],
+   "stains": []
+  },
+  "fluorescein_angiography": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "foot": {
+   "image_types": [],
+   "stains": []
+  },
+  "forearm": {
+   "image_types": [],
+   "stains": []
+  },
+  "frontal": {
+   "image_types": [],
+   "stains": []
+  },
+  "fundus_image": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "fundus_photograph": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "gastroscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "gi": {
+   "image_types": [],
+   "stains": []
+  },
+  "giemsa": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "giemsa"
+   ]
+  },
+  "gonioscopy": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "gram": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "gram"
+   ]
+  },
+  "h&e": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "h&e"
+   ]
+  },
+  "hand": {
+   "image_types": [],
+   "stains": []
+  },
+  "has_subsidiary_tree": {
+   "image_types": [],
+   "stains": []
+  },
+  "head": {
+   "image_types": [],
+   "stains": []
+  },
+  "heart": {
+   "image_types": [],
+   "stains": []
+  },
+  "hip": {
+   "image_types": [],
+   "stains": []
+  },
+  "hysteroscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "icga": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "ihc": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "ihc"
+   ]
+  },
+  "image_type": {
+   "image_types": [],
+   "stains": []
+  },
+  "immunofluorescence": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "immunofluorescence"
+   ]
+  },
+  "immunoreactivity": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "immunostaining"
+   ]
+  },
+  "immunostaining": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "immunostaining"
+   ]
+  },
+  "intensity_projection": {
+   "image_types": [],
+   "stains": []
+  },
+  "intraoral": {
+   "image_types": [],
+   "stains": []
+  },
+  "intravascular": {
+   "image_types": [],
+   "stains": []
+  },
+  "ir": {
+   "image_types": [],
+   "stains": []
+  },
+  "is_composed_by": {
+   "image_types": [],
+   "stains": []
+  },
+  "ivus": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "kidney": {
+   "image_types": [],
+   "stains": []
+  },
+  "knee": {
+   "image_types": [],
+   "stains": []
+  },
+  "laryngoscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "lateral": {
+   "image_types": [],
+   "stains": []
+  },
+  "laterality": {
+   "image_types": [],
+   "stains": []
+  },
+  "left": {
+   "image_types": [],
+   "stains": []
+  },
+  "left_anterior_oblique": {
+   "image_types": [],
+   "stains": []
+  },
+  "left_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "liver": {
+   "image_types": [],
+   "stains": []
+  },
+  "long_axis": {
+   "image_types": [],
+   "stains": []
+  },
+  "lower_leg": {
+   "image_types": [],
+   "stains": []
+  },
+  "lower_limb": {
+   "image_types": [],
+   "stains": []
+  },
+  "lung": {
+   "image_types": [],
+   "stains": []
+  },
+  "lung_window": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "m_mode": {
+   "image_types": [],
+   "stains": []
+  },
+  "malignant": {
+   "image_types": [],
+   "stains": []
+  },
+  "mammography": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "maps_to": {
+   "image_types": [],
+   "stains": []
+  },
+  "mass": {
+   "image_types": [],
+   "stains": []
+  },
+  "mass_finding": {
+   "image_types": [],
+   "stains": []
+  },
+  "masson_trichrome": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "masson_trichrome"
+   ]
+  },
+  "mediastinal_window": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "mediastinum": {
+   "image_types": [],
+   "stains": []
+  },
+  "medical_photograph": {
+   "image_types": [
+    "medical_photograph"
+   ],
+   "stains": []
+  },
+  "methenamine_silver": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "methenamine_silver"
+   ]
+  },
+  "methylene_blue": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "methylene_blue"
+   ]
+  },
+  "mip": {
+   "image_types": [],
+   "stains": []
+  },
+  "mra": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "mrcp": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "mri": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "myelogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "nbi": {
+   "image_types": [],
+   "stains": []
+  },
+  "neck": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_3d": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_angiography": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_cholangiogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_contrast": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_doppler": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "no_dwi": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_fat_suppression": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_gastroscopy": {
+   "image_types": [
+    "endoscopy"
+   ],
+   "stains": []
+  },
+  "no_ihc": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "no_immunofluorescence": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "no_ir": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_m_mode": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_mass": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_mip": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_myelogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_nbi": {
+   "image_types": [],
+   "stains": []
+  },
+  "no_spectral_domain": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "no_spin_echo": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "normal_ekg_finding": {
+   "image_types": [
+    "electrography"
+   ],
+   "stains": []
+  },
+  "nuclear_medicine": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "nuclear_staining": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "oblique": {
+   "image_types": [],
+   "stains": []
+  },
+  "occlusal": {
+   "image_types": [],
+   "stains": []
+  },
+  "oct": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "opg": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "ophtalmic_angiography": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "ophthalmic_imaging": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "oral_photograph": {
+   "image_types": [
+    "medical_photograph"
+   ],
+   "stains": []
+  },
+  "other_medical_photograph": {
+   "image_types": [
+    "medical_photograph"
+   ],
+   "stains": []
+  },
+  "ovary": {
+   "image_types": [],
+   "stains": []
+  },
+  "pancreas": {
+   "image_types": [],
+   "stains": []
+  },
+  "panoramic": {
+   "image_types": [],
+   "stains": []
+  },
+  "papanicolaou": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "papanicolaou"
+   ]
+  },
+  "parasagittal": {
+   "image_types": [],
+   "stains": []
+  },
+  "parasternal": {
+   "image_types": [],
+   "stains": []
+  },
+  "pas": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "pas"
+   ]
+  },
+  "pathology": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": []
+  },
+  "pelvis": {
+   "image_types": [],
+   "stains": []
+  },
+  "periapical": {
+   "image_types": [],
+   "stains": []
+  },
+  "peritoneum": {
+   "image_types": [],
+   "stains": []
+  },
+  "pet": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "posterior": {
+   "image_types": [],
+   "stains": []
+  },
+  "posteroanterior": {
+   "image_types": [],
+   "stains": []
+  },
+  "postprocessing": {
+   "image_types": [],
+   "stains": []
+  },
+  "preprocessing": {
+   "image_types": [],
+   "stains": []
+  },
+  "radiology": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "region_specific_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "retroperitoneum": {
+   "image_types": [],
+   "stains": []
+  },
+  "right": {
+   "image_types": [],
+   "stains": []
+  },
+  "right_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "sagittal": {
+   "image_types": [],
+   "stains": []
+  },
+  "scintigraphy": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "short_axis": {
+   "image_types": [],
+   "stains": []
+  },
+  "shoulder": {
+   "image_types": [],
+   "stains": []
+  },
+  "skin": {
+   "image_types": [
+    "medical_photograph"
+   ],
+   "stains": []
+  },
+  "skin_photograph": {
+   "image_types": [
+    "medical_photograph"
+   ],
+   "stains": []
+  },
+  "skull": {
+   "image_types": [],
+   "stains": []
+  },
+  "slit_lamp_photograph": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "soft_tissue_window": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "spect": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "spectral_domain": {
+   "image_types": [
+    "ophthalmic_imaging"
+   ],
+   "stains": []
+  },
+  "spin_echo": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "spine": {
+   "image_types": [],
+   "stains": []
+  },
+  "standard_view": {
+   "image_types": [],
+   "stains": []
+  },
+  "stir": {
+   "image_types": [],
+   "stains": []
+  },
+  "stomach": {
+   "image_types": [],
+   "stains": []
+  },
+  "subcostal": {
+   "image_types": [],
+   "stains": []
+  },
+  "suprasternal": {
+   "image_types": [],
+   "stains": []
+  },
+  "t1": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "t2": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "taxonomy": {
+   "image_types": [],
+   "stains": []
+  },
+  "thigh": {
+   "image_types": [],
+   "stains": []
+  },
+  "thorax": {
+   "image_types": [],
+   "stains": []
+  },
+  "tissue_window": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "torso": {
+   "image_types": [],
+   "stains": []
+  },
+  "tracer": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "tractography": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "transabdominal": {
+   "image_types": [],
+   "stains": []
+  },
+  "transcranial": {
+   "image_types": [],
+   "stains": []
+  },
+  "transesophageal": {
+   "image_types": [],
+   "stains": []
+  },
+  "transthoracic": {
+   "image_types": [],
+   "stains": []
+  },
+  "transvaginal": {
+   "image_types": [],
+   "stains": []
+  },
+  "transverse": {
+   "image_types": [],
+   "stains": []
+  },
+  "ultrasound": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "upper_arm": {
+   "image_types": [],
+   "stains": []
+  },
+  "upper_limb": {
+   "image_types": [],
+   "stains": []
+  },
+  "uterus": {
+   "image_types": [],
+   "stains": []
+  },
+  "van_gieson": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "van_gieson"
+   ]
+  },
+  "venogram": {
+   "image_types": [],
+   "stains": []
+  },
+  "whole_body": {
+   "image_types": [],
+   "stains": []
+  },
+  "without_contrast": {
+   "image_types": [],
+   "stains": []
+  },
+  "wrist": {
+   "image_types": [],
+   "stains": []
+  },
+  "x_ray": {
+   "image_types": [
+    "radiology"
+   ],
+   "stains": []
+  },
+  "ziehl_neelsen": {
+   "image_types": [
+    "pathology"
+   ],
+   "stains": [
+    "acid_fast"
+   ]
+  }
+ }
+}
