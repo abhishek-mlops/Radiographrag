@@ -1,8 +1,7 @@
 """Download the MultiCaRe release from Zenodo, file by file, with md5 checks.
 
 The concept record 10079369 always resolves to the newest version. Image
-archives (PMC1.zip ... PMC9.zip) can be skipped, fully extracted, or filtered
-so only pathology-candidate images are kept on disk.
+archives (PMC1.zip ... PMC9.zip) can be skipped or fully extracted.
 """
 from __future__ import annotations
 
@@ -150,12 +149,12 @@ def extract_images(zip_path: Path, root: Path, wanted_relpaths: set[str] | None 
     return {"members": n_members, "written": n_written}
 
 
-def fetch_multicare(dest: Path, images: str = "pathology", record_id: str = CONCEPT_RECORD_ID,
+def fetch_multicare(dest: Path, images: str = "all", record_id: str = CONCEPT_RECORD_ID,
                     api: str = ZENODO_API, keep_zips: bool = False, include_abstracts: bool = False,
-                    session=None, n_jobs: int = 1) -> dict:
-    """Download tables (and optionally images) into dest. images: none | pathology | all."""
-    if images not in {"none", "pathology", "all"}:
-        raise ValueError("images must be none, pathology or all")
+                    session=None) -> dict:
+    """Download tables (and optionally every image) into dest. images: none | all."""
+    if images not in {"none", "all"}:
+        raise ValueError("images must be none or all")
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     s = session or requests.Session()
@@ -188,30 +187,14 @@ def fetch_multicare(dest: Path, images: str = "pathology", record_id: str = CONC
     if images == "none":
         return summary
 
-    wanted = None
-    if images == "pathology":
-        from .ingest import pathology_candidate_files
-        wanted = set(pathology_candidate_files(dest, n_jobs=n_jobs))
-        print(f"{len(wanted):,} pathology-candidate images to extract")
-        summary["pathology_candidates"] = len(wanted)
-
     zip_dir = dest / "_zips"
     for name in S.IMAGE_ARCHIVES:
         if name not in files:
             print(f"  {name} not in record, skipping")
             continue
-        prefix = name.replace(".zip", "") + "/"
-        sub = None if wanted is None else {p for p in wanted if p.startswith(prefix)}
-        if sub is not None and not sub:
-            summary["archives"][name] = {"skipped": "no pathology images"}
-            continue
-        if sub is not None and all((dest / p).exists() for p in sub):
-            summary["archives"][name] = {"skipped": "all wanted images already on disk"}
-            print(f"  {name}: all {len(sub):,} wanted images already on disk, skipping")
-            continue
         f = files[name]
         zpath = download(f["url"], zip_dir / name, f["md5"], f["size"], s)
-        counts = extract_images(zpath, dest, sub)
+        counts = extract_images(zpath, dest)
         summary["archives"][name] = counts
         print(f"  {name}: wrote {counts['written']:,} of {counts['members']:,} images")
         if not keep_zips:

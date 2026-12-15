@@ -1,10 +1,7 @@
 """Step 6: image, caption and text-chunk encoders.
 
-Image-text models (one shared space for images and captions):
-    quiltnet    wisdomik/QuiltNet-B-32 (open_clip; open weights; default)
-    plip        vinid/plip (transformers CLIP; open weights)
-    biomedclip  microsoft/BiomedCLIP (open_clip; the model step 1 used; a general biomedical baseline)
-    conch       MahmoodLab/CONCH (gated: needs approved Hugging Face access and the `conch` package)
+Image-text model (one shared space for images and captions):
+    biomedclip  microsoft/BiomedCLIP (open_clip; biomedical baseline for radiology)
 Text-chunk model:
     medcpt      ncbi/MedCPT-Article-Encoder (CLS embedding of [title, text], 512 tokens)
     toy         numpy-only stand-ins for tests (`toy` for both), no download
@@ -15,17 +12,13 @@ vectors can go straight into a cosine vector index. Unreadable images get a zero
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 import time
 
 import numpy as np
 
 IMAGE_MODELS = {
-    "quiltnet": {"kind": "open_clip", "name": "hf-hub:wisdomik/QuiltNet-B-32"},
-    "plip": {"kind": "hf_clip", "name": "vinid/plip"},
     "biomedclip": {"kind": "open_clip", "name": "hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224"},
-    "conch": {"kind": "conch", "name": "conch_ViT-B-16", "hub": "hf_hub:MahmoodLab/conch"},
     "toy": {"kind": "toy", "name": "toy"},
 }
 TEXT_MODELS = {
@@ -67,13 +60,12 @@ class _ImageDataset:
 class ImageTextEncoder:
     """encode_images(paths) -> (embeddings float16 [n, d], ok bool [n]); encode_texts(texts) -> float16 [n, d]."""
 
-    def __init__(self, model: str = "quiltnet", device: str = "cuda", hf_token: str | None = None):
+    def __init__(self, model: str = "biomedclip", device: str = "cuda"):
         if model not in IMAGE_MODELS:
             raise ValueError(f"unknown image model {model}; choose from {', '.join(IMAGE_MODELS)}")
         self.key, self.spec = model, IMAGE_MODELS[model]
         self.kind = self.spec["kind"]
         self.device_name = device
-        hf_token = hf_token or os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
         if self.kind == "toy":
             self.dim = 64
             rng = np.random.default_rng(0)
@@ -88,22 +80,8 @@ class ImageTextEncoder:
             self.tokenizer = open_clip.get_tokenizer(self.spec["name"])
             self.preprocess = preprocess
             self.model = model_.to(self.device).eval()
-        elif self.kind == "hf_clip":
-            from transformers import CLIPModel, CLIPProcessor
-            self.processor = CLIPProcessor.from_pretrained(self.spec["name"])
-            self.model = CLIPModel.from_pretrained(self.spec["name"]).to(self.device).eval()
-            self.preprocess = lambda im: self.processor(images=im, return_tensors="pt")["pixel_values"][0]
-        elif self.kind == "conch":
-            try:
-                from conch.open_clip_custom import create_model_from_pretrained, get_tokenizer, tokenize
-            except ImportError as exc:
-                raise ImportError("CONCH needs its package: pip install git+https://github.com/Mahmoodlab/CONCH.git"
-                                  ) from exc
-            model_, preprocess = create_model_from_pretrained(self.spec["name"], self.spec["hub"],
-                                                              hf_auth_token=hf_token)
-            self._conch_tokenize, self._conch_tokenizer = tokenize, get_tokenizer()
-            self.preprocess = preprocess
-            self.model = model_.to(self.device).eval()
+        else:
+            raise ValueError(f"unsupported image model type: {self.kind}")
         self.dim = int(self.encode_texts(["test"], progress=False).shape[1])
 
     # -- images -------------------------------------------------------------
@@ -120,12 +98,7 @@ class ImageTextEncoder:
             for images, ok in loader:
                 images = images.to(self.device, non_blocking=True)
                 with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=amp):
-                    if self.kind == "open_clip":
-                        f = self.model.encode_image(images)
-                    elif self.kind == "hf_clip":
-                        f = self.model.get_image_features(pixel_values=images)
-                    else:
-                        f = self.model.encode_image(images, proj_contrast=True, normalize=False)
+                    f = self.model.encode_image(images)
                 embs.append(f.float().cpu().numpy())
                 oks.append(ok.numpy())
                 done += len(images)
@@ -162,15 +135,7 @@ class ImageTextEncoder:
         with torch.no_grad():
             for i in range(0, len(texts), batch_size):
                 batch = texts[i:i + batch_size]
-                if self.kind == "open_clip":
-                    f = self.model.encode_text(self.tokenizer(batch).to(self.device))
-                elif self.kind == "hf_clip":
-                    enc = self.processor(text=batch, return_tensors="pt", padding=True, truncation=True,
-                                         max_length=77).to(self.device)
-                    f = self.model.get_text_features(**enc)
-                else:
-                    tokens = self._conch_tokenize(texts=batch, tokenizer=self._conch_tokenizer).to(self.device)
-                    f = self.model.encode_text(tokens)
+                f = self.model.encode_text(self.tokenizer(batch).to(self.device))
                 out.append(f.float().cpu().numpy())
                 if progress:
                     _progress("captions", min(i + batch_size, len(texts)), len(texts), t0)

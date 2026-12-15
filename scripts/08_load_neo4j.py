@@ -6,9 +6,8 @@
 
 The database is emptied and rebuilt from the tables each run (--no-reset to add on top). Embeddings come
 from the step 6 folders recorded in <graph-dir>/graph_meta.json. Writes <graph-dir>/load_report.md:
-node and edge counts in Neo4j against the tables, structure checks, a signed-marker pattern query
-checked against the tables, a full-text query, and how often the vector index returns the same
-neighbours as exact search.
+node and edge counts in Neo4j against the tables, structure checks, a full-text query, and how often
+the vector index returns the same neighbours as exact search.
 --dry-run prints what would be loaded without connecting.
 """
 import argparse
@@ -20,7 +19,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -99,7 +97,6 @@ def main() -> None:
     meta = json.loads((args.graph_dir / "graph_meta.json").read_text())
     graph = read_graph(args.graph_dir)
     vectors = gather_vectors(graph, meta)
-    case_markers = pd.read_parquet(args.graph_dir / "case_marker_summary.parquet")
     plan = (["Nodes: " + ", ".join(f"{k} {len(v):,}" for k, v in graph["nodes"].items()),
              "Edges: " + ", ".join(f"{k} {len(v):,}" for k, v in graph["edges"].items()),
              "Vectors: " + ", ".join(f"{lab}.{prop} {int(np.any(a, axis=1).sum()):,} x {a.shape[1]} -> {name}"
@@ -128,7 +125,7 @@ def main() -> None:
             raise RuntimeError("The selected database is not empty; nothing was loaded. Use a fresh isolated database.")
         load_graph(loader, graph, vectors, reset=args.allow_reset)
         print("Validating ...")
-        checks = validate(loader, graph, vectors, case_markers)
+        checks = validate(loader, graph, vectors)
     finally:
         driver.close()
     report = ["# Step 8 data card: Neo4j graph", "",

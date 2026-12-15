@@ -3,9 +3,8 @@
 The database is rebuilt from the tables on every run (reset, then load), so the tables stay the single
 source of truth. Vectors are stored with db.create.setNodeVectorProperty (float32) where available.
 Indexes:
-    image_embedding          Image.embedding           (main image model, e.g. CONCH, cosine)
+    image_embedding          Image.embedding           (BiomedCLIP, cosine)
     image_caption_embedding  Image.caption_embedding   (same model's text encoder, same space)
-    image_embedding_<alt>    Image.embedding_<alt>     (e.g. QuiltNet, for the baseline)
     chunk_embedding          Chunk.embedding           (MedCPT, cosine)
     image_caption, chunk_text  full-text indexes on captions and chunk text
 """
@@ -18,18 +17,16 @@ import pandas as pd
 
 from .graph import NODE_KEYS
 
-EDGE_LABELS = {  # type -> (source label, target label); None = per-row column
-    "DESCRIBES": ("Article", "Case"), "HAS_IMAGE": ("Case", "Image"), "HAS_CHUNK": ("Case", "Chunk"),
-    "REFERENCED_IN": ("Image", "Chunk"), "STAINED_WITH": ("Image", "Stain"), "SHOWS": ("Image", "Finding"),
-    "HAS_FINDING": ("Case", "Finding"), "DIAGNOSED_WITH": ("Case", "Diagnosis"), "LOCATED_IN": ("Case", "Organ"),
-    "MARKER_PROFILE": ("Diagnosis", "Marker"),
-    "HAS_FACT": ("Case", "RadiologyFact"), "SUPPORTED_BY": ("RadiologyFact", "Evidence"),
+EDGE_LABELS = {  # type -> (source label, target label)
+    "DESCRIBES": ("Article", "Case"),
+    "HAS_IMAGE": ("Case", "Image"),
+    "HAS_CHUNK": ("Case", "Chunk"),
+    "REFERENCED_IN": ("Image", "Chunk"),
+    "HAS_FACT": ("Case", "RadiologyFact"),
+    "SUPPORTED_BY": ("RadiologyFact", "Evidence"),
     "HAS_RADIOLOGY_DIAGNOSIS": ("Case", "RadiologyDiagnosis"),
-    "POSITIVE_FOR": ("src_label", "Marker"), "NEGATIVE_FOR": ("src_label", "Marker"),
-    "EQUIVOCAL_FOR": ("src_label", "Marker"), "TESTED_FOR": ("src_label", "Marker"),
-    "IS_A": ("label", "label"),
 }
-DROP_EDGE_COLS = {"src", "dst", "src_label", "label", "marker_type"}
+DROP_EDGE_COLS = {"src", "dst"}
 
 
 def clean(v):
@@ -127,17 +124,9 @@ class Neo4jLoader:
         if not len(df):
             return 0
         a_lab, b_lab = EDGE_LABELS[rtype]
-        groups = [((a_lab, b_lab), df)]
-        if a_lab in df.columns:                               # labels per row (marker edges, IS_A)
-            groups = []
-            for lab, g in df.groupby(a_lab):
-                groups.append(((lab, lab if b_lab == a_lab else b_lab), g))
-        n = 0
-        for (sa, sb), g in groups:
-            q = (f"UNWIND $rows AS row MATCH (a:{sa} {{{NODE_KEYS[sa]}: row.s}}) "
-                 f"MATCH (b:{sb} {{{NODE_KEYS[sb]}: row.d}}) CREATE (a)-[r:{rtype}]->(b) SET r += row.p")
-            n += self._batches(q, edge_rows(g), label=f"{rtype} ({sa}->{sb})")
-        return n
+        q = (f"UNWIND $rows AS row MATCH (a:{a_lab} {{{NODE_KEYS[a_lab]}: row.s}}) "
+             f"MATCH (b:{b_lab} {{{NODE_KEYS[b_lab]}: row.d}}) CREATE (a)-[r:{rtype}]->(b) SET r += row.p")
+        return self._batches(q, edge_rows(df), label=f"{rtype} ({a_lab}->{b_lab})")
 
     def vector_index(self, name: str, label: str, prop: str, dims: int) -> None:
         self.run(f"CREATE VECTOR INDEX {name} IF NOT EXISTS FOR (n:{label}) ON (n.{prop}) "
@@ -188,7 +177,7 @@ def load_graph(loader: Neo4jLoader, graph: dict, vectors: dict, reset: bool = Tr
     return loaded
 
 
-def validate(loader: Neo4jLoader, graph: dict, vectors: dict, case_markers: pd.DataFrame,
+def validate(loader: Neo4jLoader, graph: dict, vectors: dict,
              n_probe: int = 5, k: int = 5, seed: int = 0) -> list[str]:
     """Checks written to the load report: counts against the tables, structure rules, index agreement."""
     out, bad = ["## Counts in Neo4j against the tables", "", "| Item | Tables | Neo4j | |", "| --- | ---: | ---: | --- |"], 0
@@ -205,31 +194,17 @@ def validate(loader: Neo4jLoader, graph: dict, vectors: dict, case_markers: pd.D
     checks = [
         ("Images without a case (must be 0)",
          "MATCH (i:Image) WHERE NOT EXISTS { MATCH (:Case)-[:HAS_IMAGE]->(i) } RETURN count(i) AS n", 0),
-        ("Non-gross images without a stain",
-         "MATCH (i:Image) WHERE i.image_kind <> 'gross' AND NOT EXISTS { MATCH (i)-[:STAINED_WITH]->(:Stain) } "
-         "RETURN count(i) AS n", None),
-        ("Images both positive and negative for one marker",
-         "MATCH (i:Image)-[:POSITIVE_FOR]->(m:Marker)<-[:NEGATIVE_FOR]-(i) RETURN count(DISTINCT i) AS n", None),
         ("Cases outside the graph split (must be 0)",
          "MATCH (c:Case) WHERE c.split <> 'graph' RETURN count(c) AS n", 0),
+        ("Facts without source evidence (must be 0)",
+         "MATCH (f:RadiologyFact) WHERE NOT EXISTS { MATCH (f)-[:SUPPORTED_BY]->(:Evidence) } "
+         "RETURN count(f) AS n", 0),
     ]
     out += ["## Structure", ""]
     for name, q, must in checks:
         n = loader.scalar(q)
         bad += must is not None and n != must
         out.append(f"- {name}: {n:,}" + ("" if must is None or n == must else "  **FAILED**"))
-    # a signed-marker pattern query, against the tables
-    cm = case_markers
-    pos = set(cm.loc[(cm["marker"] == "CD34") & (cm["n_pos"] > 0), "case_id"])
-    neg = set(cm.loc[(cm["marker"] == "S100") & (cm["n_neg"] > 0), "case_id"])
-    q = ("MATCH (c:Case) WHERE (EXISTS { MATCH (c)-[:POSITIVE_FOR]->(:Marker {marker: $a}) } OR "
-         "EXISTS { MATCH (c)-[:HAS_IMAGE]->(:Image)-[:POSITIVE_FOR]->(:Marker {marker: $a}) }) AND "
-         "(EXISTS { MATCH (c)-[:NEGATIVE_FOR]->(:Marker {marker: $b}) } OR "
-         "EXISTS { MATCH (c)-[:HAS_IMAGE]->(:Image)-[:NEGATIVE_FOR]->(:Marker {marker: $b}) }) RETURN count(c) AS n")
-    n = loader.scalar(q, a="CD34", b="S100")
-    bad += n != len(pos & neg)
-    out.append(f"- Pattern query 'CD34 positive and S100 negative': {n:,} cases (tables: {len(pos & neg):,})"
-               + ("" if n == len(pos & neg) else "  **FAILED**"))
     n = loader.scalar("CALL db.index.fulltext.queryNodes('chunk_text', 'spindle') YIELD node RETURN count(node) AS n")
     out.append(f"- Full-text search 'spindle' in chunks: {n:,} hits")
     out.append("")

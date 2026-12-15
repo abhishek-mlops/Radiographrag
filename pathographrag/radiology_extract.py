@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .extract import quote_match
+from .evidence import quote_match
 
 NULLABLE_STR = {"anyOf": [{"type": "string"}, {"type": "null"}]}
 EVIDENCE = {

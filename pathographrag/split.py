@@ -300,8 +300,10 @@ def split_summary(images: pd.DataFrame, cases: pd.DataFrame, articles: pd.DataFr
         yrs = ar["year"].dropna()
         rows.append({
             "split": s, "articles": len(ar), "cases": len(ca), "images": len(im),
-            "micrographs": int(im["image_kind"].eq("micrograph").sum()) if "image_kind" in im else None,
-            "gross": int(im["image_kind"].eq("gross").sum()) if "image_kind" in im else None,
+            "radiology_candidates": int(im["is_radiology_candidate"].fillna(False).sum())
+            if "is_radiology_candidate" in im else (
+                int(im["image_kind"].eq("radiology").sum()) if "image_kind" in im else None
+            ),
             "year_min": int(yrs.min()) if len(yrs) else None, "year_max": int(yrs.max()) if len(yrs) else None,
             "cases_with_radiology": int(ca["has_radiology_images"].sum()) if "has_radiology_images" in ca else None,
         })

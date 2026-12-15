@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .ingest import classify_images, load_articles, load_cases, load_images
+from .radiology_data import classify_images, load_articles, load_cases, load_images
 
 
 @dataclass

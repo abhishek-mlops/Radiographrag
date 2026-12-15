@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .extract import caption_key, quote_match
+from .evidence import caption_key, quote_match
 
 
 def _row_map(path: Path, key: str) -> dict:
@@ -176,11 +176,9 @@ def build_radiology_graph(selection_dir: Path, text_dir: Path, split_dir: Path, 
                                      columns=["src", "dst", "quote", "quote_match"]),
         "HAS_RADIOLOGY_DIAGNOSIS": pd.DataFrame(diagnosis_edges, columns=["src", "dst", "role", "evidence_id"]),
     }
-    case_markers = pd.DataFrame(columns=["case_id", "marker", "marker_type", "n_pos", "n_neg", "n_eq", "n_ns",
-                                         "result", "sources"])
     fact_count = len(fact_nodes)
     return {
-        "nodes": nodes, "edges": edges, "case_markers": case_markers,
+        "nodes": nodes, "edges": edges,
         "stats": {
             "graph_cases": len(case_nodes), "extracted_cases": int(case_nodes["final_diagnosis"].notna().sum()),
             "images_with_embedding": int(((image_nodes["emb_row"] >= 0) & image_nodes["image_ok"]).sum()),

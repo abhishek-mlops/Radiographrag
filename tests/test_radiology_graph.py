@@ -7,7 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pathographrag.extract import caption_key  # noqa: E402
+from pathographrag.evidence import caption_key  # noqa: E402
 from pathographrag.graph import read_graph, write_graph  # noqa: E402
 from pathographrag.radiology_graph import build_radiology_graph  # noqa: E402
 

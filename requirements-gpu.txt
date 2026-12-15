@@ -1,4 +1,4 @@
-# Extra packages for scripts/01a_score_images.py (BiomedCLIP image check).
+# Extra packages for GPU image and text encoders in scripts/06_encode.py.
 # torch, torchvision and numpy are pinned so pip does not replace a working
 # torch 2.3.1 install; change them together if your server has another torch.
 torch==2.3.1

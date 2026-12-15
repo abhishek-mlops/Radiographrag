@@ -78,23 +78,6 @@ IMAGES = [
      "pathology", "immunostaining", [], "undivided", True, "Section stained with H&E."),
 ]
 
-EXPECTED_TIER = {
-    "PMC100001_f1_A_1_2.webp": "A_agree",
-    "PMC100001_f1_B_2_2.webp": "A_agree",
-    "PMC100001_f3_undivided_1_1.webp": "B_caption_only",
-    "PMC200002_f1_A_1_3.webp": "C_ml_only_no_caption_type",
-    "PMC200002_f1_B_2_3.webp": "D_ml_only_caption_conflict",
-    "PMC300003_f2_undivided_1_1.webp": "A_agree",
-    "PMC300003_f3_A_1_2.webp": "A_agree",
-    "PMC300003_f3_B_2_2.webp": "A_agree",
-    "PMC400004_f1_undivided_1_1.webp": "A_agree",
-    "PMC200002_f2_A_1_2.webp": "B_caption_only",
-    "PMC200002_f2_B_2_2.webp": "D_ml_only_caption_conflict",
-    "PMC100001_f4_undivided_1_1.webp": "A_agree",
-}
-RECOVERED = {"PMC200002_f2_A_1_2.webp", "PMC200002_f2_B_2_2.webp", "PMC100001_f4_undivided_1_1.webp"}
-
-
 def _image_bytes(i: int) -> bytes:
     """A small real WebP image (falls back to placeholder bytes without Pillow)."""
     try:

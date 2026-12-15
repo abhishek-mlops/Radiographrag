@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Step 4: number case sentences and figure captions, then build retrieval chunks.
 
-    python3.10 scripts/04_prepare_text.py --domain pathology --selection-dir data/interim/01_pathology \
-        --split-dir data/interim/02_split --out-dir data/interim/04_text
-
-For radiology, set --domain radiology and point at its selection and split directories.
+    python3.10 scripts/04_prepare_text.py --domain radiology \
+        --selection-dir data/interim/01_radiology \
+        --split-dir data/interim/02_radiology_split --out-dir data/interim/04_radiology_text
 Writes sentences.parquet (case_id, sent_id, start, end, text, split),
 captions.parquet (case_id, caption_id, file, text, split),
 chunks.parquet (chunk_id, case_id, first_sent, last_sent, text, split),
@@ -25,17 +24,14 @@ from pathographrag.text_prep import prepare_cases  # noqa: E402
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--domain", choices=["pathology", "radiology"], default="pathology")
+    p.add_argument("--domain", choices=["radiology"], default="radiology")
     p.add_argument("--selection-dir", required=True, type=Path)
     p.add_argument("--split-dir", required=True, type=Path)
     p.add_argument("--out-dir", required=True, type=Path)
     args = p.parse_args()
     t0 = time.time()
 
-    if args.domain == "radiology":
-        cases_name, images_name = "radiology_cases.parquet", "case_images.parquet"
-    else:
-        cases_name, images_name = "pathology_cases.parquet", "pathology_images.parquet"
+    cases_name, images_name = "radiology_cases.parquet", "case_images.parquet"
     cases = pd.read_parquet(args.selection_dir / cases_name)
     images = pd.read_parquet(args.selection_dir / images_name)
     split = pd.read_parquet(args.split_dir / "case_split.parquet")[["case_id", "split"]]

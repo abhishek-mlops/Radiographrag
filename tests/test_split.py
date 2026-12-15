@@ -28,7 +28,7 @@ def _save(arr, path, size=None, quality=90):
 
 
 def build_selection(tmp: Path, n_articles: int = 80, seed: int = 0):
-    """Synthetic step-1 outputs with known duplicates. Returns (selection_dir, multicare_dir, scores_path)."""
+    """Synthetic radiology-selection outputs with known duplicates."""
     rng = np.random.default_rng(seed)
     mc, sel = tmp / "mc", tmp / "sel"
     sel.mkdir(parents=True)
@@ -40,15 +40,16 @@ def build_selection(tmp: Path, n_articles: int = 80, seed: int = 0):
         arts.append({"pmcid": pmcid, "year": years[i]})
         cid = f"{pmcid}_01"
         cases.append({"case_id": cid, "pmcid": pmcid, "case_text": f"Case {i}. " + "x" * 50,
-                      "has_radiology_images": bool(i % 3 == 0)})
+                      "has_radiology_images": True})
         for k in range(2):
             f = f"{pmcid}_f{k}_A_1_2.webp"
             arr = rng.integers(0, 255, (64, 64, 3), dtype=np.uint8)
             base[f] = arr
             _save(arr, mc / f"{f[:4]}/{f[:5]}/{f}")
-            images.append({"file": f, "relpath": f"{f[:4]}/{f[:5]}/{f}", "case_id": cid, "pmcid": pmcid,
-                           "image_kind": "micrograph" if k == 0 else "gross", "stain_primary": "h&e",
-                           "tier": "A_agree"})
+            images.append({
+                "file": f, "relpath": f"{f[:4]}/{f[:5]}/{f}", "case_id": cid, "pmcid": pmcid,
+                "image_kind": "radiology", "is_radiology_candidate": True,
+            })
             v = rng.normal(size=32)
             embs.append(v / np.linalg.norm(v))
     df_img = pd.DataFrame(images)
@@ -73,9 +74,10 @@ def build_selection(tmp: Path, n_articles: int = 80, seed: int = 0):
     df_cases.loc[df_cases["pmcid"] == "PMC1050", "case_text"] = LONG_TEXT
     df_cases.loc[df_cases["pmcid"] == "PMC1060", "case_text"] = LONG_TEXT
 
-    df_img.to_parquet(sel / "pathology_images.parquet", index=False)
-    df_cases.to_parquet(sel / "pathology_cases.parquet", index=False)
-    pd.DataFrame(arts).to_parquet(sel / "pathology_articles.parquet", index=False)
+    df_img.to_parquet(sel / "case_images.parquet", index=False)
+    df_cases["has_radiology_images"] = True
+    df_cases.to_parquet(sel / "radiology_cases.parquet", index=False)
+    pd.DataFrame(arts).to_parquet(sel / "radiology_articles.parquet", index=False)
     (sel / "stats.json").write_text(json.dumps({}))
     scores = tmp / "scores" / "image_scores.parquet"
     scores.parent.mkdir()
@@ -168,7 +170,7 @@ def test_split_end_to_end(tmp_path):
     assert imgs.groupby("pmcid")["split"].nunique().max() == 1
     assert set(cases["split"]) == {"graph", "dev", "test"}
     report = (out / "split_report.md").read_text()
-    assert "Test rule" in report and "Articles per year" in report and "Primary stain" in report
+    assert "Test rule" in report and "Articles per year" in report and "radiology_candidates" in report
     assert (out / "duplicates_review.html").exists() and (out / "split_manifest.json").exists()
 
 

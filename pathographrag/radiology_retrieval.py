@@ -2,12 +2,17 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
+from math import log
 
 import numpy as np
 import pandas as pd
 
-from .diagnosis import tokens
-from .retrieval import BM25, rrf, top_k
+
+_STOP_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "by", "for", "from", "in", "into",
+    "is", "it", "of", "on", "or", "that", "the", "this", "to", "was", "were", "with",
+}
 
 
 def _text(value) -> str:
@@ -21,8 +26,58 @@ def _text(value) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
 
 
+def _term_list(value) -> list[str]:
+    return [token for token in re.findall(r"[a-z0-9]+", _text(value))
+            if len(token) > 1 and not token.isdigit() and token not in _STOP_WORDS]
+
+
 def _tokens(value) -> set[str]:
-    return set(tokens(_text(value)))
+    return set(_term_list(value))
+
+
+class BM25:
+    """Okapi BM25 over case documents, counting each query term once."""
+
+    def __init__(self, documents: list[str], k1: float = 1.2, b: float = 0.75):
+        self.term_counts = [Counter(_term_list(document)) for document in documents]
+        self.lengths = np.asarray([sum(counts.values()) for counts in self.term_counts], dtype=np.float32)
+        self.average_length = float(self.lengths.mean()) if len(self.lengths) and self.lengths.mean() else 1.0
+        document_frequency = Counter(term for counts in self.term_counts for term in counts)
+        self.idf = {
+            term: log(1.0 + (len(documents) - frequency + 0.5) / (frequency + 0.5))
+            for term, frequency in document_frequency.items()
+        }
+        self.k1, self.b, self.n = k1, b, len(documents)
+
+    def score(self, query: str) -> np.ndarray:
+        scores = np.zeros(self.n, dtype=np.float32)
+        terms = _tokens(query)
+        for i, counts in enumerate(self.term_counts):
+            length_norm = self.k1 * (1 - self.b + self.b * self.lengths[i] / self.average_length)
+            for term in terms & counts.keys():
+                frequency = counts[term]
+                scores[i] += self.idf[term] * frequency * (self.k1 + 1) / (frequency + length_norm)
+        return scores
+
+
+def top_k(scores: np.ndarray, k: int, floor: float = -np.inf) -> tuple[np.ndarray, np.ndarray]:
+    indices = np.flatnonzero(scores > floor)
+    if k <= 0 or not len(indices):
+        return indices[:0], scores[indices[:0]]
+    if len(indices) > k:
+        indices = indices[np.argpartition(-scores[indices], k - 1)[:k]]
+    order = np.lexsort((indices, -scores[indices]))
+    indices = indices[order]
+    return indices, scores[indices]
+
+
+def rrf(rankings: dict, k: int = 60, weights: dict | None = None) -> dict:
+    scores = {}
+    for name, items in rankings.items():
+        weight = (weights or {}).get(name, 1.0)
+        for rank, item in enumerate(items, 1):
+            scores[item] = scores.get(item, 0.0) + weight / (k + rank)
+    return scores
 
 
 def _unit(vector) -> np.ndarray:

@@ -1,17 +1,12 @@
     #!/usr/bin/env python3
-"""Step 6 (GPU): embed pathology or radiology images, captions and case-text chunks.
-
-    python3.10 scripts/06_encode.py --selection-dir data/interim/01_pathology \
-        --text-dir data/interim/04_text --split-dir data/interim/02_split \
-        --multicare-dir data/raw/multicare --out-dir data/interim/06_encode --device cuda:0
+"""Step 6 (GPU): embed radiology images, captions and case-text chunks.
 
     python3.10 scripts/06_encode.py --domain radiology --selection-dir data/interim/01_radiology \
         --text-dir data/interim/04_radiology_text --split-dir data/interim/02_radiology_split \
         --multicare-dir data/raw/multicare --out-dir data/interim/06_radiology_encode --device cuda:0
 
 What is encoded:
-- every pathology image, in all splits (images do not reveal the diagnosis in words, and test images
-  are needed as queries later), with the image-text model (--image-model, default quiltnet);
+- every radiology image, in all splits, with BiomedCLIP by default;
 - the captions of graph-split images, with the same model's text encoder (one shared space);
 - the case-text chunks of graph-split cases with MedCPT, each as [article title, chunk text].
 Dev and test captions and text are not encoded here: they become queries only after the diagnosis is
@@ -19,11 +14,8 @@ masked, and are encoded then.
 
 Writes images_<model>.npy/.parquet, captions_<model>.npy/.parquet, chunks_<text-model>.npy/.parquet,
 encode_meta.json and encode_report.md (counts, unreadable images, and sanity checks: image-to-caption
-retrieval, stain agreement of image neighbours, near-duplicates of dev/test images among graph images).
+retrieval, modality agreement of image neighbours, near-duplicates of dev/test images among graph images).
 Vectors are L2-normalised float16; row i of each .npy is row i of its .parquet.
-
-CONCH (--image-model conch) needs approved access to MahmoodLab/CONCH on Hugging Face, a token
-(HF_TOKEN or `huggingface-cli login`) and `pip install git+https://github.com/Mahmoodlab/CONCH.git`.
 """
 import argparse
 import json
@@ -40,9 +32,7 @@ from pathographrag.encoders import (  # noqa: E402
     IMAGE_MODELS, TEXT_MODELS, ChunkEncoder, ImageTextEncoder, cross_modal_recall, near_duplicates,
     neighbour_agreement,
 )
-from pathographrag.extract import caption_key  # noqa: E402
-
-UNSPECIFIC_STAINS = {"unknown", "multiple", "none", None}
+from pathographrag.evidence import caption_key  # noqa: E402
 
 
 def save(out: Path, name: str, emb: np.ndarray, table: pd.DataFrame) -> None:
@@ -57,13 +47,13 @@ def fmt(d: dict, keys) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--domain", choices=["pathology", "radiology"], default="pathology")
+    p.add_argument("--domain", choices=["radiology"], default="radiology")
     p.add_argument("--selection-dir", required=True, type=Path)
     p.add_argument("--text-dir", required=True, type=Path)
     p.add_argument("--split-dir", required=True, type=Path)
     p.add_argument("--multicare-dir", required=True, type=Path, help="Folder holding the image folders (PMC1/...)")
     p.add_argument("--out-dir", required=True, type=Path)
-    p.add_argument("--image-model", default=None, choices=list(IMAGE_MODELS))
+    p.add_argument("--image-model", default="biomedclip", choices=list(IMAGE_MODELS))
     p.add_argument("--text-model", default="medcpt", choices=list(TEXT_MODELS))
     p.add_argument("--device", default="cuda", help="cuda, cuda:0, cuda:1 or cpu")
     p.add_argument("--batch-size", type=int, default=256, help="Images and captions per batch")
@@ -73,26 +63,17 @@ def main() -> None:
     p.add_argument("--skip", default="", help="Comma list of parts to skip: images, captions, chunks")
     p.add_argument("--no-chunk-titles", action="store_true", help="Encode chunks without the article title")
     p.add_argument("--limit", type=int, default=None, help="Smoke test: only this many items of each kind")
-    p.add_argument("--hf-token", default=None, help="Hugging Face token (else HF_TOKEN), needed for CONCH")
     args = p.parse_args()
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     text_splits = {s.strip() for s in args.text_splits.split(",")}
     t0 = time.time()
-    m = args.image_model or ("biomedclip" if args.domain == "radiology" else "quiltnet")
-    if args.domain == "radiology":
-        image_table = pd.read_parquet(
-            args.selection_dir / "radiology_images.parquet",
-            columns=["file", "relpath", "case_id", "caption", "image_kind", "image_subtype"],
-        ).rename(columns={"image_subtype": "image_modality"})
-        case_table = "radiology_cases.parquet"
-    else:
-        image_table = pd.read_parquet(
-            args.selection_dir / "pathology_images.parquet",
-            columns=["file", "relpath", "case_id", "caption", "stain_primary", "image_kind"],
-        )
-        case_table = "pathology_cases.parquet"
+    m = args.image_model
+    image_table = pd.read_parquet(
+        args.selection_dir / "radiology_images.parquet",
+        columns=["file", "relpath", "case_id", "caption", "image_kind", "image_subtype"],
+    ).rename(columns={"image_subtype": "image_modality"})
     images = image_table
     split = pd.read_parquet(args.split_dir / "image_split.parquet").set_index("file")["split"]
     images["split"] = images["file"].map(split)
@@ -109,7 +90,7 @@ def main() -> None:
     enc = None
     if not {"images", "captions"} <= skip:
         print(f"Loading image-text model {m} ...")
-        enc = ImageTextEncoder(m, device=args.device, hf_token=args.hf_token)
+        enc = ImageTextEncoder(m, device=args.device)
         meta["image_model"] = enc.metadata()
 
     # -- images --------------------------------------------------------------------------------------
@@ -118,10 +99,7 @@ def main() -> None:
         paths = [str(args.multicare_dir / r) for r in images["relpath"]]
         img_emb, ok = enc.encode_images(paths, batch_size=args.batch_size, num_workers=args.n_jobs)
         table_columns = ["file", "case_id", "split", "image_kind", "caption_key"]
-        if args.domain == "radiology":
-            table_columns.append("image_modality")
-        else:
-            table_columns.append("stain_primary")
+        table_columns.append("image_modality")
         table = images[table_columns].copy()
         table["ok"] = ok
         save(out, f"images_{m}", img_emb, table)
@@ -154,7 +132,7 @@ def main() -> None:
         chunks = chunks.reset_index(drop=True)
         titles = None
         if not args.no_chunk_titles:
-            cases = pd.read_parquet(args.selection_dir / case_table)
+            cases = pd.read_parquet(args.selection_dir / "radiology_cases.parquet")
             title_of = cases.set_index("case_id")["title"].to_dict() if "title" in cases else {}
             titles = chunks["case_id"].map(title_of).fillna("").tolist()
         print(f"Loading text model {args.text_model} ...")
@@ -185,25 +163,14 @@ def main() -> None:
             report += ["Image to own caption, among the captions of a random sample of graph images "
                        "(does the shared space work?):", "",
                        f"- {fmt(r, ['n', 'R@1', 'R@5', 'R@10', 'median_rank', 'chance@1'])}", ""]
-        if args.domain == "radiology":
-            subset = table[okm & (table["split"] == "graph") & table["image_modality"].notna()]
-            subset = subset.sample(min(5000, len(subset)), random_state=0) if len(subset) else subset
-            agreement = neighbour_agreement(img_emb[subset.index.values], subset["image_modality"].values,
-                                            k=10, groups=subset["case_id"].values)
-            if agreement:
-                report += ["Modality of the 10 nearest images from other cases:", "",
-                           f"- Same modality: {agreement['agreement']:.1%} "
-                           f"(chance {agreement['chance']:.1%}; {agreement['n']:,} images)", ""]
-        else:
-            st = table[okm & (table["image_kind"] == "micrograph")
-                       & ~table["stain_primary"].isin(UNSPECIFIC_STAINS) & (table["split"] == "graph")]
-            st = st.sample(min(5000, len(st)), random_state=0) if len(st) else st
-            a = neighbour_agreement(img_emb[st.index.values], st["stain_primary"].values, k=10,
-                                    groups=st["case_id"].values)
-            if a:
-                report += ["Stain of the 10 nearest images from other cases (does the image space separate stains?):",
-                           "", f"- Same stain: {a['agreement']:.1%} (chance {a['chance']:.1%}; "
-                           f"{a['n']:,} micrographs)", ""]
+        subset = table[okm & (table["split"] == "graph") & table["image_modality"].notna()]
+        subset = subset.sample(min(5000, len(subset)), random_state=0) if len(subset) else subset
+        agreement = neighbour_agreement(img_emb[subset.index.values], subset["image_modality"].values,
+                                        k=10, groups=subset["case_id"].values)
+        if agreement:
+            report += ["Modality of the 10 nearest images from other cases:", "",
+                       f"- Same modality: {agreement['agreement']:.1%} "
+                       f"(chance {agreement['chance']:.1%}; {agreement['n']:,} images)", ""]
         graph = table[okm & (table["split"] == "graph")]
         held = table[okm & table["split"].isin(["dev", "test"])]
         best, arg = near_duplicates(img_emb[held.index.values], img_emb[graph.index.values])

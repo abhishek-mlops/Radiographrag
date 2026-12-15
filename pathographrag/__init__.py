@@ -1,2 +1,2 @@
-"""PathoGraphRAG: multimodal Graph RAG over the MultiCaRe pathology subset."""
+"""RadiographRAG: evidence-grounded retrieval over MultiCaRe radiology cases."""
 __version__ = "0.1.0"

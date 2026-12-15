@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
 """Step 2: split a selected MultiCaRe subset into graph / dev / test by article.
 
-    python3.10 scripts/02_split.py --domain pathology \
-        --selection-dir data/interim/01_pathology \
-        --image-scores data/interim/image_scores.parquet \
-        --multicare-dir data/raw/multicare \
-        --out-dir data/interim/02_split
-
     python3.10 scripts/02_split.py --domain radiology \
         --selection-dir data/interim/01_radiology \
         --multicare-dir data/raw/multicare \
@@ -84,7 +78,7 @@ same picture, or similar pairs clearly are, tell me and the thresholds can chang
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--domain", choices=["pathology", "radiology"], default="pathology")
+    p.add_argument("--domain", choices=["radiology"], default="radiology")
     p.add_argument("--selection-dir", required=True, type=Path)
     p.add_argument("--multicare-dir", required=True, type=Path)
     p.add_argument("--out-dir", required=True, type=Path)
@@ -107,16 +101,12 @@ def main() -> None:
     t0 = time.time()
 
     sel = args.selection_dir
-    if args.domain == "radiology":
-        image_name, case_name, article_name = "case_images.parquet", "radiology_cases.parquet", \
-            "radiology_articles.parquet"
-    else:
-        image_name, case_name, article_name = "pathology_images.parquet", "pathology_cases.parquet", \
-            "pathology_articles.parquet"
+    image_name, case_name, article_name = "case_images.parquet", "radiology_cases.parquet", \
+        "radiology_articles.parquet"
     images = pd.read_parquet(sel / image_name)
     cases = pd.read_parquet(sel / case_name)
     arts = pd.read_parquet(sel / article_name)
-    if args.domain == "radiology" and "image_kind" not in images:
+    if "image_kind" not in images:
         images["image_kind"] = images["resolved_image_type"].fillna("unknown")
     sel_stats = json.loads((sel / "stats.json").read_text())
     if sel_stats.get("pilot"):
@@ -205,8 +195,6 @@ def main() -> None:
     shares = summary.set_index("split")["articles"] / summary["articles"].sum()
     sim = dup["similarity"] or {}
     q = sim.get("best_cross_article_cosine_quantiles") or {}
-    if args.domain == "radiology":
-        summary = summary.drop(columns=["micrographs", "gross"], errors="ignore")
     report = [
         f"# Step 2 data card: {args.domain} graph / dev / test split", "",
         f"Unit of split: groups of articles (an article plus any article sharing a duplicate image or an identical "
@@ -244,9 +232,6 @@ def main() -> None:
         report += ["", "Pairs to eyeball: duplicates_review.html."]
     report += ["", "## Balance across splits (% of images in each split)", ""]
     balance_fields = [("image_kind", "Image modality")]
-    if args.domain == "pathology":
-        balance_fields = [("stain_primary", "Primary stain"), ("image_kind", "Image kind"),
-                          ("tier", "Selection tier")]
     for col, title in balance_fields:
         if col in images:
             report += [f"### {title}", "", md_table(share_table(images, col).reset_index().rename(columns={col: title}))]

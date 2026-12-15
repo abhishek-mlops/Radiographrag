@@ -97,19 +97,3 @@ STAIN_COARSE = {
     "ihc": "immunostaining",
     "immunofluorescence": "immunostaining",
 }
-
-# Selection tiers for a candidate pathology image.
-TIER_AGREE = "A_agree"                    # caption label and ML label both say pathology
-TIER_GT_ONLY = "B_caption_only"           # caption says pathology, ML says another type
-TIER_ML_UNLABELLED = "C_ml_only_no_caption_type"  # ML says pathology, caption gives no image type
-TIER_ML_CONFLICT = "D_ml_only_caption_conflict"   # ML says pathology, caption names another type
-# Without an image check: tier B dropped (0 of 40 reviewed were micrographs), D excluded.
-DEFAULT_KEEP_TIERS = [TIER_AGREE, TIER_ML_UNLABELLED]
-
-# Caption wording that signals a micrograph. In the manual review, all 34 tier-A
-# images whose caption matched this were micrographs; all 5 tier-A misses lacked it.
-STRONG_MICROSCOPY_PATTERN = (
-    r"\bh\s?&\s?e\b|\bh\s?and\s?e\b|hematoxylin|haematoxylin|\bstain|immuno|micrograph|microscop"
-    r"|magnification|\bhistolog|histopatholog|\bcytolog|\bfish\b|\bgram\b|giemsa|\bpas\b|\bbiops"
-    r"|[x×]\s?(?:4|10|20|40|60|100|200|400|600|1000)\b|\b(?:4|10|20|40|60|100|200|400|600|1000)\s?[x×]"
-)
