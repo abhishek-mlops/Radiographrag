@@ -7,3 +7,10 @@ __pycache__/
 /.ipynb_checkpoints/
 /radiology_case_wise_fact_review.xlsx
 /review_sample_1.csv
+
+# Clinician review files - sensitive data, never commit
+/*review*.xlsx
+/*feedback*.xlsx
+/*clinician*.xlsx
+/*evaluation*.xlsx
+*review*.csv
