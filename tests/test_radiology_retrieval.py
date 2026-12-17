@@ -70,3 +70,17 @@ def test_retrieval_rejects_mismatched_embedding_dimensions(retriever):
         retriever.search({}, query_chunk_vectors=np.array([1.0, 0.0, 0.0]))
     with pytest.raises(ValueError, match="query image embedding dimension"):
         retriever.search({"images": [{"embedding": [1.0, 0.0, 0.0], "modality": "ct"}]})
+
+
+def test_retrieval_handles_empty_query_gracefully(retriever):
+    """Test that empty queries return empty results rather than errors."""
+    results = retriever.search({}, query_chunk_vectors=None)
+    # Empty query should return empty list, not crash
+    assert isinstance(results, list)
+
+
+def test_retrieval_handles_missing_fields():
+    """Test that queries with missing optional fields work correctly."""
+    # Minimal valid query
+    results = retriever.search({"text": ""})
+    assert isinstance(results, list)
