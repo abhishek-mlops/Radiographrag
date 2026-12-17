@@ -104,14 +104,24 @@ def build_radiology_graph(selection_dir: Path, text_dir: Path, split_dir: Path, 
     cap_rows = _row_map(encode_dir / f"captions_{image_model}.parquet", "caption_key")
     img_meta = pd.read_parquet(encode_dir / f"images_{image_model}.parquet", columns=["file", "ok"])
     image_ok = dict(zip(img_meta["file"], img_meta["ok"]))
+
+    # Safe mapping functions to prevent KeyError
+    def safe_img_map(f):
+        row = img_rows.get(f, -1)
+        return int(row if row >= 0 else -1)
+
+    def safe_cap_map(k):
+        row = cap_rows.get(k, -1)
+        return int(row if row >= 0 else -1)
+
     image_nodes = pd.DataFrame({
         "file": images["file"].values, "case_id": images["case_id"].values,
         "caption": images["caption"].fillna("").values, "image_kind": images["image_kind"].values,
         "modality": images["image_subtype"].values, "anatomy": images["radiology_region"].values,
         "anatomy_granular": images["radiology_region_granular"].values, "view": images["radiology_view"].values,
         "caption_key": images["caption_key"].values,
-        "emb_row": images["file"].map(lambda f: img_rows.get(f, -1)).astype(int).values,
-        "caption_emb_row": images["caption_key"].map(lambda k: cap_rows.get(k, -1)).astype(int).values,
+        "emb_row": images["file"].map(safe_img_map).values,
+        "caption_emb_row": images["caption_key"].map(safe_cap_map).values,
         "image_ok": images["file"].map(lambda f: bool(image_ok.get(f, False))).values,
     })
 
