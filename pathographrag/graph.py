@@ -17,6 +17,14 @@ NODE_KEYS = {
 
 
 def write_graph(graph: dict, out: Path) -> None:
+    """Write the radiology knowledge graph to disk as parquet files.
+
+    Saves nodes and edges to separate parquet files for efficient loading.
+
+    Args:
+        graph: Dictionary with 'nodes' and 'edges' keys containing DataFrames
+        out: Output directory path
+    """
     out = Path(out)
     (out / "nodes").mkdir(parents=True, exist_ok=True)
     (out / "edges").mkdir(parents=True, exist_ok=True)
@@ -29,6 +37,16 @@ def write_graph(graph: dict, out: Path) -> None:
 
 
 def read_graph(out: Path) -> dict:
+    """Read the radiology knowledge graph from disk.
+
+    Loads all parquet files from the nodes/ and edges/ subdirectories.
+
+    Args:
+        out: Directory containing nodes/ and edges/ subdirectories
+
+    Returns:
+        Dictionary with 'nodes' and 'edges' keys mapping labels to DataFrames
+    """
     out = Path(out)
     return {
         "nodes": {path.stem: pd.read_parquet(path) for path in sorted((out / "nodes").glob("*.parquet"))},
