@@ -88,6 +88,8 @@ class ImageTextEncoder:
     def encode_images(self, paths, batch_size: int = 256, num_workers: int = 8, progress: bool = True):
         if self.kind == "toy":
             return self._toy_images(paths)
+        if not self.torch:
+            raise RuntimeError("PyTorch not available")
         torch = self.torch
         loader = torch.utils.data.DataLoader(_ImageDataset(paths, self.preprocess), batch_size=batch_size,
                                              num_workers=num_workers, shuffle=False,
