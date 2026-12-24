@@ -30,7 +30,7 @@ def main() -> None:
     p.add_argument("--keep-zips", action="store_true", help="Keep PMC*.zip after extraction")
     p.add_argument("--include-abstracts", action="store_true")
     p.add_argument("--api-base", default=ZENODO_API, help=argparse.SUPPRESS)
-    args = p.parse_args()
+    args = p.parse_args(    )
 
     summary = fetch_multicare(args.dest, images=args.images, record_id=args.record_id, api=args.api_base,
                               keep_zips=args.keep_zips, include_abstracts=args.include_abstracts)
