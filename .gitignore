@@ -1,4 +1,12 @@
-data/
+# Large data files - keep them local
+data/raw/
+data/processed/
+
+# But track documentation and results
+!data/interim/02_radiology_split_clean/*.md
+!data/interim/02_radiology_split_stricter/
+
+# Cache and temporary files
 __pycache__/
 *.pyc
 .pytest_cache/
