@@ -39,6 +39,8 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Deterministic pilot limit")
     parser.add_argument("--mode", default="plain",
                         choices=["response_format", "structured_outputs", "guided_json", "plain"])
+    parser.add_argument("--exclude-ids", type=str, default=None,
+                        help="Comma-separated list of case IDs to exclude from extraction")
     args = parser.parse_args()
 
     started = time.time()
@@ -47,6 +49,9 @@ def main() -> None:
     cases = pd.read_parquet(args.split_dir / "case_split.parquet")
     selected_splits = {value.strip() for value in args.splits.split(",") if value.strip()}
     case_ids = sorted(cases.loc[cases["split"].isin(selected_splits), "case_id"])
+    if args.exclude_ids:
+        exclude_set = set(args.exclude_ids.split(","))
+        case_ids = [cid for cid in case_ids if cid not in exclude_set]
     if args.limit:
         case_ids = sorted(
             case_ids, key=lambda case_id: hashlib.md5(f"radiology-pilot-{case_id}".encode()).hexdigest()
@@ -60,7 +65,7 @@ def main() -> None:
     client = LLMClient(args.base_url, args.model, mode=args.mode)
     results = run_batch(
         client, items, RADIOLOGY_SYSTEM, RADIOLOGY_SCHEMA, out / "cache" / "cases.jsonl",
-        max_tokens=3000, concurrency=args.concurrency, label="radiology cases",
+        max_tokens=6000, concurrency=args.concurrency, label="radiology cases",
     )
     sources = source_map(sentences, captions)
     case_rows, facts, rejected = validate_extraction(case_ids, results, sources, truncated)

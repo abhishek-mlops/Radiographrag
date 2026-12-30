@@ -1,6 +1,8 @@
 """Structured, evidence-quoted extraction for radiology case reports."""
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 from .evidence import quote_match
@@ -15,16 +17,34 @@ EVIDENCE = {
 
 RADIOLOGY_SYSTEM = """You extract structured facts from a published medical case report.
 Use only the supplied numbered case sentences [S1], [S2], ... and image captions [C1], [C2], ...
-Do not infer facts from medical knowledge. Use null when a field is not stated.
+Do not infer facts from medical knowledge. Use null or "unknown" when a field is not stated.
 
 Extract:
 - final_diagnosis: the final diagnosis reported for this case, not a differential.
 - diagnosis_evidence: every source line that explicitly supports or names that final diagnosis.
 - differential_diagnoses: other diagnoses explicitly considered, suspected, or ruled out.
 - imaging_findings: findings explicitly stated for CT, MRI, X-ray, ultrasound, PET, or other imaging.
-  Keep the modality, anatomy, laterality, and whether the finding is present, absent, or uncertain when stated.
-- other_evidence: relevant non-imaging evidence stated in the case, such as pathology/biopsy, laboratory,
-  surgery, or clinical findings. Do not treat an image caption as a pathology result unless it says so.
+  Give one finding per item. Keep modality, anatomy, laterality, polarity, size and quote.
+  sign: ALWAYS fill it. It is the property or structure observed, e.g. signal, enhancement,
+  density, echogenicity, mass, effusion.
+  value: how the sign is described, e.g. hyperintense, heterogeneous, 3 cm lesion; else null.
+  Example: "T2 hyperintense lesion" gives sequence_or_phase T2, sign signal, value hyperintense.
+  certainty: definite, probable or possible, going by the wording of the report.
+  time: "at" for imaging done to work up this presentation before the diagnosis was confirmed;
+  "before" for older imaging from past history; "after" for follow-up once diagnosed or treated;
+  "unknown" only if the text does not allow you to tell.
+- other_evidence: relevant non-imaging evidence stated in the case.
+  Keep the department, time, text, and source quote.
+  department must be exactly one of: pathology, laboratory, surgery, clinical, ecg, endoscopy, treatment, other. Use other for anything else.
+
+Further rules:
+- The time definitions apply to other_evidence too. Pathology from a biopsy or surgery
+  done after the diagnostic imaging is "after".
+- Ultrasound and echocardiography results are imaging_findings, never other_evidence.
+- Extract each finding separately, including every one listed in the same sentence.
+- certainty: "possible" for suspected, suggested, may or likely wording; "probable" for
+  consistent with or most likely; "definite" only for findings stated without doubt.
+- laterality: left, right, bilateral or null. Fill it only if the source states it.
 
 Every extracted fact must have one evidence_id and the shortest exact quote from that source line.
 The evidence_id must be one of the supplied [S#] or [C#] identifiers. Copy the quote
@@ -46,21 +66,24 @@ RADIOLOGY_SCHEMA = {
         "imaging_findings": {"type": "array", "items": {
             "type": "object",
             "properties": {
-                "text": {"type": "string"}, "modality": NULLABLE_STR, "anatomy": NULLABLE_STR,
-                "laterality": NULLABLE_STR,
-                "polarity": {"type": "string", "enum": ["present", "absent", "uncertain"]},
+                "text": {"type": "string"}, "modality": NULLABLE_STR, "sequence_or_phase": NULLABLE_STR,
+                "sign": NULLABLE_STR, "value": NULLABLE_STR, "anatomy": NULLABLE_STR,
+                "laterality": NULLABLE_STR, "polarity": {"type": "string", "enum": ["present", "absent", "uncertain", "unknown"]},
+                "size": NULLABLE_STR, "certainty": NULLABLE_STR, "time": {"type": "string"},
                 "evidence_id": {"type": "string"}, "quote": {"type": "string"},
             },
-            "required": ["text", "modality", "anatomy", "laterality", "polarity", "evidence_id", "quote"],
+            "required": ["text", "modality", "sequence_or_phase", "sign", "value", "anatomy", "laterality", "polarity",
+                         "size", "certainty", "time", "evidence_id", "quote"],
             "additionalProperties": False,
         }},
         "other_evidence": {"type": "array", "items": {
             "type": "object",
             "properties": {
-                "department": {"type": "string", "enum": ["pathology", "laboratory", "surgery", "clinical", "other"]},
+                "department": {"type": "string"},
+                "time": {"type": "string"},
                 "text": {"type": "string"}, "evidence_id": {"type": "string"}, "quote": {"type": "string"},
             },
-            "required": ["department", "text", "evidence_id", "quote"], "additionalProperties": False,
+            "required": ["department", "time", "text", "evidence_id", "quote"], "additionalProperties": False,
         }},
     },
     "required": ["final_diagnosis", "diagnosis_evidence", "differential_diagnoses", "imaging_findings",
@@ -69,6 +92,37 @@ RADIOLOGY_SCHEMA = {
 }
 
 MAX_CASE_CHARS = 45000
+DEPARTMENTS = {"pathology", "laboratory", "surgery", "clinical", "ecg", "endoscopy", "treatment", "other"}
+TIMES = {"before", "at", "after", "unknown"}
+
+
+def _side(value, source):
+    if not re.search(r"\b(left|right|bilateral|bilaterally|both|lt|rt)\b", source, re.I):
+        return None
+    value = str(value or "").strip().lower()
+    if value in {"bilateral", "bilaterally", "both"}:
+        return "bilateral"
+    return value if value in {"left", "right"} else None
+
+
+def _modality(value):
+    if value is None:
+        return None
+    v = str(value).lower()
+    for name, words in (("PET", ("pet",)), ("CT", ("ct", "computed tomography")),
+                        ("MRI", ("mri", "magnetic")),
+                        ("ultrasound", ("ultraso", "echo", "sonograph")),
+                        ("X-ray", ("x-ray", "radiograph"))):
+        if any(re.search(r"\b" + w, v) for w in words):
+            return name
+    return "other"
+
+
+def _allowed(value, allowed, default):
+    if value is None:
+        return None
+    value = str(value).strip().lower()
+    return value if value in allowed else default
 
 
 def build_case_items(sentences: pd.DataFrame, captions: pd.DataFrame, case_ids):
@@ -121,9 +175,11 @@ def validate_extraction(case_ids, results: dict, sources: dict[str, dict[str, st
             return False
         fact_rows.append({
             "case_id": case_id, "fact_type": fact_type, "text": fact.get("text"),
-            "modality": fact.get("modality"), "anatomy": fact.get("anatomy"),
-            "laterality": fact.get("laterality"), "polarity": fact.get("polarity"),
-            "department": fact.get("department"), "evidence_id": source_id, "quote": quote,
+            "modality": _modality(fact.get("modality")), "sequence_or_phase": fact.get("sequence_or_phase"),
+            "sign": fact.get("sign"), "value": fact.get("value"), "anatomy": fact.get("anatomy"),
+            "laterality": _side(fact.get("laterality"), source), "polarity": fact.get("polarity"),
+            "size": fact.get("size"), "certainty": fact.get("certainty"), "time": _allowed(fact.get("time"), TIMES, "unknown"),
+            "department": _allowed(fact.get("department"), DEPARTMENTS, "other"), "evidence_id": source_id, "quote": quote,
             "quote_match": match,
         })
         return True
@@ -162,8 +218,9 @@ def validate_extraction(case_ids, results: dict, sources: dict[str, dict[str, st
                 if isinstance(fact, dict):
                     retain(case_id, fact_type, fact, fact)
 
-    columns = ["case_id", "fact_type", "text", "modality", "anatomy", "laterality", "polarity",
-               "department", "evidence_id", "quote", "quote_match"]
+    columns = ["case_id", "fact_type", "text", "modality", "sequence_or_phase", "sign", "value",
+               "anatomy", "laterality", "polarity", "size", "certainty", "time", "department",
+               "evidence_id", "quote", "quote_match"]
     rejected_columns = ["case_id", "fact_type", "text", "evidence_id", "quote", "reason"]
     return (
         pd.DataFrame(case_rows, columns=["case_id", "final_diagnosis", "error", "truncated"]),
